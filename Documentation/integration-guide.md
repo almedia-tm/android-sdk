@@ -6,35 +6,35 @@ This guide walks through integrating the Almedia SDK into an Android app, from a
 
 ## Contents
 
-1. [Overview](#overview)
-2. [Threading](#threading)
-3. [Requirements](#requirements)
-4. [Get your integration key](#get-your-integration-key)
-5. [Add the dependency](#add-the-dependency)
-6. [Initialize the SDK](#initialize-the-sdk)
-7. [Listen to SDK events](#listen-to-sdk-events)
-8. [Disabled features](#disabled-features)
-9. [Status and lifecycle](#status-and-lifecycle)
-10. [Show the link entry point](#show-the-link-entry-point)
-11. [The linking flow](#the-linking-flow)
-12. [Reward hub](#reward-hub)
-13. [Offers](#offers)
-14. [Boosts](#boosts)
-15. [SDK screens over your app](#sdk-screens-over-your-app)
-16. [Reward notifications](#reward-notifications)
-17. [In-game reward grants](#in-game-reward-grants)
-18. [Progress and rewards](#progress-and-rewards)
-19. [Player events](#player-events)
-20. [Advertising ID](#advertising-id)
-21. [Google Play Data safety](#google-play-data-safety)
-22. [Logging](#logging)
-23. [Error handling](#error-handling)
-24. [Crash deobfuscation](#crash-deobfuscation)
-25. [Java](#java)
-26. [Compatibility and upgrades](#compatibility-and-upgrades)
-27. [Test your integration](#test-your-integration)
-28. [Troubleshooting](#troubleshooting)
-29. [Reference](#reference)
+1. [Overview](#overview) — what the SDK does, and which screens it owns.
+2. [Threading](#threading) — call the SDK from any thread; every listener callback arrives on the main thread.
+3. [Requirements](#requirements) — `minSdk`, `compileSdk`, and the API level the SDK activates on.
+4. [Get your integration key](#get-your-integration-key) — who issues it, and what it is not.
+5. [Add the dependency](#add-the-dependency) — the Maven Central coordinate, and what to do without it.
+6. [Initialize the SDK](#initialize-the-sdk) — the one call in `Application.onCreate`, and every field of `AlmediaConfig`.
+7. [Listen to SDK events](#listen-to-sdk-events) — the three `AlmediaListener` methods you must implement.
+8. [Disabled features](#disabled-features) — hiding part of the Freecash experience from some or all players.
+9. [Status and lifecycle](#status-and-lifecycle) — the state machine, and which flag gates which screen.
+10. [Show the link entry point](#show-the-link-entry-point) — your own button, or the Link button the SDK draws.
+11. [The linking flow](#the-linking-flow) — where the player goes to link, and what fires when they come back.
+12. [Reward hub](#reward-hub) — the screen showing what the player has earned and what comes next.
+13. [Offers](#offers) — an extra way to earn, in its own screen, available only some of the time.
+14. [Boosts](#boosts) — rewarding the player on Freecash for something they did in your app.
+15. [SDK screens over your app](#sdk-screens-over-your-app) — every screen opens in the Activity you pass; pause and resume around it.
+16. [Reward notifications](#reward-notifications) — fetching reward notifications, delivering them, and acting on one.
+17. [In-game reward grants](#in-game-reward-grants) — crediting rewards the backend asks for, exactly once.
+18. [Progress and rewards](#progress-and-rewards) — the snapshot of what a linked player has earned so far.
+19. [Player events](#player-events) — reporting what the player did, so the backend can attribute it to the install.
+20. [Advertising ID](#advertising-id) — what the SDK reads, and the permission it never asks for.
+21. [Google Play Data safety](#google-play-data-safety) — what to declare in Play Console.
+22. [Logging](#logging) — passing a logger, and what the SDK writes to Logcat.
+23. [Error handling](#error-handling) — which failures reach you, and why none of them is fatal.
+24. [Crash deobfuscation](#crash-deobfuscation) — the R8 mapping file attached to each release.
+25. [Java](#java) — calling the SDK from Java rather than Kotlin.
+26. [Compatibility and upgrades](#compatibility-and-upgrades) — pinning a version, and the types that can gain values.
+27. [Test your integration](#test-your-integration) — pointing a debug build at the testing backend.
+28. [Troubleshooting](#troubleshooting) — symptoms, and what to check for each.
+29. [Reference](#reference) — every member, callback order, limit and error in one place.
 
 ---
 
