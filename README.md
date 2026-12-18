@@ -17,7 +17,7 @@ Add the dependency from `mavenCentral()`:
 
 ```kotlin
 dependencies {
-    implementation("co.almedia:almedia-sdk:2.0.0")
+    implementation("co.almedia:almedia-sdk:2.0.1")
 }
 ```
 
@@ -55,7 +55,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Almedia.addListener(listener)
-        listener.onStatusChanged(Almedia.status)
         linkButton.setOnClickListener { Almedia.startLinking(this, AlmediaPlacementType.BANNER) }
         rewardHubButton.setOnClickListener { Almedia.showRewardHub(this) }
     }
@@ -67,7 +66,7 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
-`addListener` reports changes only, so read `Almedia.status` once when the Activity opens.
+A listener added after the SDK has its status hears that status once, so the Activity needs no separate read of `Almedia.status`.
 
 Listener callbacks arrive on the main thread. If Almedia grants in-game rewards in your app, also override `onInGameRewardGrantRequested`: the SDK credits nothing itself.
 

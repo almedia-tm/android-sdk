@@ -2,6 +2,15 @@
 
 All notable changes to the Almedia SDK for Android. Versions follow [Semantic Versioning](https://semver.org) and match the Almedia iOS SDK and Unity package.
 
+## [2.0.1] - 2026-12-18
+
+### Changed
+- A listener passed to `addListener` after the first status hears the current status once, through `onStatusChanged`. An app that calls `onStatusChanged(Almedia.status)` itself after registering now gets the status twice: drop that call.
+- Docs: the Google Play Data safety answers now list Advertising or marketing for Device or other IDs, and the player events you report under App activity > Other actions instead of App interactions. The SDK sends nothing new. Update your Play Console form. See [Google Play Data safety](Documentation/integration-guide.md#google-play-data-safety).
+
+### Fixed
+- Videos with sound on SDK screens waiting for a tap. They now autoplay.
+
 ## [2.0.0] - 2026-12-06
 
 ### Added

@@ -94,7 +94,7 @@ The SDK is on Maven Central as `co.almedia:almedia-sdk`. Make sure `mavenCentral
 
 ```kotlin
 dependencies {
-    implementation("co.almedia:almedia-sdk:2.0.0")
+    implementation("co.almedia:almedia-sdk:2.0.1")
 }
 ```
 
@@ -109,7 +109,7 @@ Each version's [GitHub release](https://github.com/almedia-tm/android-sdk/releas
 
 ```kotlin
 dependencies {
-    implementation(files("libs/AlmediaSDK-android-2.0.0.aar"))
+    implementation(files("libs/AlmediaSDK-android-2.0.1.aar"))
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.8.22")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.1")
@@ -124,7 +124,7 @@ dependencies {
 
 ## Initialize the SDK
 
-Call `initialize` once, from `Application.onCreate`. Add your listener first, so it receives the first status.
+Call `initialize` once, from `Application.onCreate`.
 
 ```kotlin
 class MyApp : Application() {
@@ -137,7 +137,7 @@ class MyApp : Application() {
 ```
 
 - The call returns at once. The SDK fetches its configuration and the player's status in the background, and reports the result through `onStatusChanged`.
-- Add listeners before `initialize`, and make every other call after it. A call made before `initialize` is dropped, and `onError` reports `InvalidState`.
+- Add listeners at any time; one added before `initialize` also hears its errors. Make every other call after `initialize`. A call made before `initialize` is dropped, and `onError` reports `InvalidState`.
 - `initialize` finishes once the configuration is in, and the status follows. A call that opens a screen needs the status, so make it from the first `onStatusChanged` on.
 - The SDK keeps the application context, never an Activity.
 
@@ -216,7 +216,7 @@ class AlmediaModel : AlmediaListener {
 
 - **Several listeners.** Each object calls `addListener`. Events reach listeners in the order they were added. Adding an object twice still delivers each event once.
 - **Strong references.** The SDK holds every listener until `removeListener`. A listener that belongs to an Activity or a Fragment must remove itself, in `onDestroy` for example, or it leaks.
-- **Catching up.** An object that registers after launch reads `Almedia.status`, `Almedia.progress` and `Almedia.buttonState` first, as `AlmediaModel` does. Each property is current before its callback fires.
+- **Catching up.** An object that registers after launch hears the current status through `onStatusChanged`, once. Nothing else is replayed: read `Almedia.progress` and `Almedia.buttonState` first, as `AlmediaModel` does for progress. Each property is current before its callback fires.
 - **Do not call `super`** from an override of `onInGameRewardGrantRequested`, `onProgressUpdated`, `onTaskCompleted` or `onBalanceChanged`. The default marks the call as unhandled, so Almedia cannot see that it reached your app. Android Studio's "Override members" adds that call: remove it.
 
 ---
@@ -248,7 +248,7 @@ The set is declared at initialization only. There is no runtime call: to change 
 
 ## Status and lifecycle
 
-After `initialize`, the status moves through a small state machine. `Almedia.status` holds the current status, and `onStatusChanged` fires on every change.
+After `initialize`, the status moves through a small state machine. `Almedia.status` holds the current status. `onStatusChanged` fires on every change; a listener added later first hears the current status once.
 
 ```
 NotInitialized
@@ -283,7 +283,7 @@ private fun render(status: AlmediaStatus) {
 | `NotAvailable(reason, rawReason, isRetryable)` | Linking is not available for this player, see [Why linking is not available](#why-linking-is-not-available). |
 | `Blocked(reason, rawReason, isRetryable)` | The player is blocked: `BANNED`, `REVOKED` or `UNKNOWN`. |
 
-- The SDK refreshes the status after `initialize`, when your app returns to the foreground, after its screens close and when the player comes back from linking outside your app. Only a change fires the callback, and `Almedia.status` already holds the new value when it fires.
+- The SDK refreshes the status after `initialize`, when your app returns to the foreground, after its screens close and when the player comes back from linking outside your app. A refresh fires the callback only on a change, and `Almedia.status` already holds the new value when it fires.
 - A `when` over the status, or over any other SDK type that can grow, needs an `else` branch, see [Types that can grow](#types-that-can-grow).
 - Below API 25 the status becomes `NotAvailable` with reason `UNKNOWN`, `onError` reports `InvalidState`, and every later call reports `InvalidState` too. Pass a logger to see why.
 
@@ -774,13 +774,14 @@ Declare what the SDK collects in **Play Console > App content > Data safety**, n
 
 | Data type | What the SDK sends | Purposes |
 |---|---|---|
-| Device or other IDs | The advertising ID while the player has not opted out, the App Set ID, the SDK's install ID, and the attribution IDs you pass or it reads | App functionality, Analytics, Fraud prevention |
+| Device or other IDs | The advertising ID while the player has not opted out, the App Set ID, the SDK's install ID, and the attribution IDs you pass or it reads | App functionality, Analytics, Advertising or marketing, Fraud prevention, security, and compliance |
 | Personal info > User IDs | The `accountId` you pass | App functionality |
-| App activity > App interactions | The SDK's own analytics events, such as sessions, linking and notifications, and the player events you report | Analytics |
-| Financial info > Purchase history | The purchases and refunds you report, with their Google Play purchase tokens | Analytics, App functionality, Fraud prevention |
-| App info and performance > Diagnostics | Device checks that prevent fraud, such as emulator, root and debugger checks, and the install source | Fraud prevention |
+| App activity > App interactions | The SDK's own analytics events, such as sessions, linking and notifications | Analytics |
+| App activity > Other actions | The player events you report, such as levels, ad impressions and virtual currency | Analytics |
+| Financial info > Purchase history | The purchases and refunds you report, with their Google Play purchase tokens | Analytics, App functionality, Fraud prevention, security, and compliance |
+| App info and performance > Diagnostics | Device checks that prevent fraud, such as emulator, root and debugger checks, and the install source | Fraud prevention, security, and compliance |
 
-- Skip purchase history if you do not report purchases.
+- Skip other actions if you report no player events, and purchase history if you report no purchases.
 - If your app already declares one of these for its own reasons, make sure the entry includes the purposes above.
 
 ---
@@ -992,7 +993,7 @@ For anything not covered here, contact your Almedia integration manager.
 
 | Callback | Required | Fires when |
 |---|---|---|
-| `onStatusChanged(status)` | Yes | The status changed, the first status after `initialize` included. |
+| `onStatusChanged(status)` | Yes | The status changed, the first status after `initialize` included. A listener added later first hears the current status. |
 | `onLinkFailed(error)` | Yes | A linking attempt failed. |
 | `onError(error)` | Yes | Any other error. |
 | `onLinkCompleted(linkedAt)` | No | The player linked during this session. |
@@ -1019,7 +1020,7 @@ A link detected while the screen is still up updates the status at once, and hol
 
 ### Delivery
 
-- `onStatusChanged` fires only for a change.
+- `onStatusChanged` fires only for a change, apart from the current status a late listener hears once.
 - `onProgressUpdated` fires only for a newer snapshot, or with `null` when the snapshot is dropped.
 - Notifications, grants, task completions, balance changes and button notifications can arrive more than once, for example after a crash. Deduplicate on `id`.
 - A message that belongs to a previous account or session is dropped, never delivered.
